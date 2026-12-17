@@ -1,1 +1,23 @@
-
+name: Buat APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip bila proyek diunggah sebagai zip
+        run: if [ -f CuanKas-proyek.zip ]; then unzip -o CuanKas-proyek.zip; fi
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Bangun APK
+        run: |
+          cd "$(dirname "$(find . -name settings.gradle | head -1)")"
+          gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CuanKas-APK
+          path: '**/build/outputs/apk/debug/*.apk'
